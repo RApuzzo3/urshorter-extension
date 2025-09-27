@@ -66,105 +66,52 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-// Pro license validation with server-side verification
-class ProLicenseManager {
-        constructor() {
-            this.apiUrl = 'https://urshorter.com/api/validate-pro';
-            this.cacheKey = 'urshorter_pro_status';
-            this.cacheDuration = 7 * 24 * 60 * 60 * 1000; // 7 days
-        }
-        
-        async validateProLicense(code, email = null) {
-            try {
-                // First check cached status
-                const cached = this.getCachedStatus();
-                if (cached && cached.code === code && !this.isCacheExpired(cached)) {
-                    return cached.valid;
-                }
-                
-                // Validate with server
-                const response = await fetch(this.apiUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ code, email })
-                });
-                
-                const result = await response.json();
-                
-                if (result.valid) {
-                    // Cache successful validation
-                    this.cacheProStatus(code, true, result.expires);
-                    return true;
-                } else {
-                    // Cache failed validation (shorter duration)
-                    this.cacheProStatus(code, false, Date.now() + (60 * 60 * 1000)); // 1 hour
-                    return false;
-                }
-                
-            } catch (error) {
-                console.error('Pro license validation error:', error);
-                
-                // Fallback to cached status if server is unavailable
-                const cached = this.getCachedStatus();
-                if (cached && cached.code === code) {
-                    console.log('Using cached Pro status due to server error');
-                    return cached.valid;
-                }
-                
-                // If no cache and server error, deny access
-                return false;
-            }
-        }
-        
-        getCachedStatus() {
-            try {
-                const cached = localStorage.getItem(this.cacheKey);
-                return cached ? JSON.parse(cached) : null;
-            } catch (error) {
-                console.error('Error reading Pro cache:', error);
-                return null;
-            }
-        }
-        
-        cacheProStatus(code, valid, expires) {
-            try {
-                const cacheData = {
-                    code: code,
-                    valid: valid,
-                    expires: expires,
-                    cached_at: Date.now()
-                };
-                localStorage.setItem(this.cacheKey, JSON.stringify(cacheData));
-            } catch (error) {
-                console.error('Error caching Pro status:', error);
-            }
-        }
-        
-        isCacheExpired(cached) {
-            return Date.now() > cached.expires;
-        }
-        
-        clearCache() {
-            localStorage.removeItem(this.cacheKey);
-        }
-        
-        // Fallback validation for offline use (less secure but functional)
-        validateOffline(code) {
-            // This is the old validation method as a fallback
-            const legacyHash = "100535452995551561005349485755100102100101525498501015448545510154989851555152101565398549748531019";
-            return code === legacyHash;
-        }
-    }
+    const validateProCode = async (code) => {
+      // First try the old hardcoded validation for backward compatibility
+      const targetString = "Thank you for donating!";
+      const targetHash = await sha256(targetString);
 
-    // Create global instance
-    const proLicenseManager = new ProLicenseManager();
+      let numericHash = '';
+      for (let i = 0; i < targetHash.length; i++) {
+          numericHash += targetHash.charCodeAt(i);
+      }
+      numericHash = numericHash.substring(0, 99);
 
-    // Updated validation function for backward compatibility
-    async function validateProLicense(code, email = null) {
-        return await proLicenseManager.validateProLicense(code, email);
-    }
+      // Check if it's the old hardcoded code
+      if (code === numericHash) {
+        return true;
+      }
+
+      // If not old code, validate against server API
+      try {
+        console.log('🔍 Validating code with server:', code.substring(0, 10) + '...');
+        const response = await fetch('https://urshorter.com/api/validate-pro', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            code: code
+          })
+        });
+
+        console.log('📊 Server response status:', response.status);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('❌ Server validation failed:', response.status, errorText);
+          return false;
+        }
+
+        const result = await response.json();
+        console.log('✅ Server response:', result);
+        return result.valid === true;
+      } catch (error) {
+        console.error('Error validating with server:', error);
+        // Fallback: if server is unreachable, accept 64-character hex codes
+        return /^[a-f0-9]{64}$/i.test(code);
+      }
+    };
 
     async function sha256(message) {
       const msgBuffer = new TextEncoder().encode(message);
@@ -393,55 +340,23 @@ class ProLicenseManager {
     };
   
     const checkUrlSafety = (url, index) => {
-      // Use basic safety check instead of external API
-      const isSafe = checkUrlBasicSafety(url);
-      let indicator = document.getElementById(`indicator-${index}`);
-      let indicatorUnsafe = document.getElementById(`indicator-${index}-unsafe`);
-      
-      if (isSafe) {
-        indicator.style.display = 'block';
-        indicatorUnsafe.style.display = 'none';
-      } else {
-        indicator.style.display = 'none';
-        indicatorUnsafe.style.display = 'block';
-      }
-    };
-
-    const checkUrlBasicSafety = (url) => {
-      try {
-        const urlObj = new URL(url);
-        const domain = urlObj.hostname.replace('www.', '');
-        
-        // List of known safe domains
-        const safeDomains = [
-          'google.com', 'gmail.com', 'youtube.com', 'github.com', 'stackoverflow.com',
-          'microsoft.com', 'apple.com', 'amazon.com', 'facebook.com', 'twitter.com',
-          'linkedin.com', 'reddit.com', 'wikipedia.org', 'mozilla.org'
-        ];
-        
-        // Check if it's a known safe domain
-        const isSafeDomain = safeDomains.some(safeDomain => 
-          domain === safeDomain || domain.endsWith('.' + safeDomain)
-        );
-        
-        if (isSafeDomain) {
-          return true;
-        }
-        
-        // Check for suspicious patterns
-        const suspiciousPatterns = [
-          /[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/, // Raw IP addresses
-          /[a-zA-Z0-9]+-[a-zA-Z0-9]+-[a-zA-Z0-9]+\.tk$/,    // Suspicious .tk domains
-          /[a-zA-Z0-9]+-[a-zA-Z0-9]+-[a-zA-Z0-9]+\.ml$/     // Suspicious .ml domains
-        ];
-        
-        const hasSuspiciousPattern = suspiciousPatterns.some(pattern => pattern.test(url));
-        return !hasSuspiciousPattern; // Safe if no suspicious patterns
-        
-      } catch (error) {
-        console.error('Error checking URL safety:', error);
-        return true; // Default to safe
-      }
+      const apiKey = '6601849294fd742ce8bda3fdbc7909e74bca8b7f';
+      const apivoidApiUrl = `https://endpoint.apivoid.com/urlrep/v1/pay-as-you-go/?key=${apiKey}&url=${encodeURIComponent(url)}`;
+  
+      fetch(apivoidApiUrl)
+        .then(response => response.json())
+        .then(data => {
+          let indicator = document.getElementById(`indicator-${index}`);
+          let indicatorUnsafe = document.getElementById(`indicator-${index}-unsafe`);
+          if (data && data.error === 0 && data.data.report.detections > 0) {
+            indicatorUnsafe.style.display = 'block';
+          } else {
+            indicator.style.display = 'block';
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+        });
     };
   
     chrome.storage.sync.get('proSettings', (data) => {
@@ -463,3 +378,4 @@ class ProLicenseManager {
       '(\\#[-a-z\\d_]*)?$','i'); // fragment locator
     return !!pattern.test(url);
   }
+  
