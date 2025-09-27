@@ -1,0 +1,26 @@
+{
+    "manifest_version": 3,
+    "name": "URShorter",
+    "version": "2025.09.01",
+    "description": "Shorten the process to get to your favorite URLs by typing a word or name. Compatible with Chrome and Edge.",
+    "permissions": ["tabs", "storage", "activeTab"],
+    "host_permissions": ["https://endpoint.apivoid.com/*"],
+    "action": {
+      "default_popup": "popup.html",
+      "default_title": "URShorter - Quick URL Access",
+      "default_icon": {
+        "16": "images/icon16.png",
+        "32": "images/icon16.png",
+        "48": "images/icon48.png",
+        "128": "images/icon128.png"
+      }
+    },
+    "background": {
+      "service_worker": "background.js"
+    },
+    "options_page": "options.html",
+    "omnibox": {
+      "keyword": "go"
+    },
+    "incognito": "spanning"
+  }

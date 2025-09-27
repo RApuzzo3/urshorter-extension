@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URShorter Pro Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="options-styles.css">
+</head>
+<body>
+  <div class="options-container">
+    <header class="options-header">
+      <div class="header-content">
+        <h1 class="title">
+          <span class="icon-wrapper">⚙️</span>
+          URShorter Pro Settings
+        </h1>
+        <p class="subtitle">Manage your Pro features and security settings</p>
+      </div>
+    </header>
+
+    <main class="options-main">
+      <div id="unlockSection" class="unlock-section">
+        <div class="card">
+          <div class="card-header">
+            <h2>🔓 Unlock Pro Features</h2>
+            <p>Enter your Pro unlock code to access premium features</p>
+          </div>
+          <div class="card-content">
+            <div class="input-group">
+              <label for="proCode" class="input-label">Pro Unlock Code</label>
+              <input type="text" id="proCode" class="input-field" placeholder="Enter your Pro unlock code" />
+            </div>
+            <button id="verifyProCode" class="btn btn-primary">
+              <span class="btn-icon">🔑</span>
+              Verify & Unlock Pro
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="proFeatures" class="pro-features" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h2>🔐 Security Settings</h2>
+            <p>Configure PIN codes for hidden pairs protection</p>
+          </div>
+          <div class="card-content">
+            <div class="input-row">
+              <div class="input-group">
+                <label for="pinCode" class="input-label">6-Digit PIN</label>
+                <input type="text" id="pinCode" class="input-field" maxlength="6" placeholder="123456" />
+                <small class="input-help">Used to toggle hidden pairs visibility</small>
+              </div>
+              <div class="input-group">
+                <label for="deleteCode" class="input-label">7-Digit Delete Code</label>
+                <input type="text" id="deleteCode" class="input-field" maxlength="7" placeholder="1234567" />
+                <small class="input-help">Used to permanently delete hidden pairs</small>
+              </div>
+            </div>
+            <button id="saveSecuritySettings" class="btn btn-primary">
+              <span class="btn-icon">💾</span>
+              Save Security Settings
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>👁️ Hidden Pairs Management</h2>
+            <p>Manage your private shortcuts with enhanced security</p>
+          </div>
+          <div class="card-content">
+            <div class="action-buttons">
+              <button id="toggleHidden" class="btn btn-secondary">
+                <span class="btn-icon">👁️</span>
+                Toggle Hidden Pairs
+              </button>
+              <button id="deleteHidden" class="btn btn-danger">
+                <span class="btn-icon">🗑️</span>
+                Delete All Hidden
+              </button>
+            </div>
+            
+            <div class="pairs-section">
+              <div class="section-header">
+                <h3>All Shortcuts</h3>
+                <span class="pair-count" id="pairCount">0 shortcuts</span>
+              </div>
+              <div id="pairs" class="pairs-container"></div>
+              
+              <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">📝</div>
+                <h3>No shortcuts configured</h3>
+                <p>Add your first shortcut to get started!</p>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="addPair" class="btn btn-secondary">
+                <span class="btn-icon">➕</span>
+                Add Shortcut
+              </button>
+              <button id="savePairs" class="btn btn-primary">
+                <span class="btn-icon">💾</span>
+                Save All Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="notification" class="notification" style="display: none;">
+    <span class="notification-text"></span>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URShorter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-content">
+        <h1 class="title">
+          <span class="icon-wrapper">
+            <img src="images/icon128.png" width="80" alt="URShorter" class="logo-svg">
+          </span>
+          URShorter
+        </h1>
+        <p class="subtitle">Quick access to your favorite URLs</p>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="pairs-section">
+        <div class="section-header">
+          <h2>Your Shortcuts</h2>
+          <span class="pair-count" id="pairCount">0 shortcuts</span>
+        </div>
+        
+        <div id="pairs" class="pairs-container"></div>
+        
+        <div class="empty-state" id="emptyState" style="display: none;">
+          <div class="empty-icon">📝</div>
+          <h3>No shortcuts yet</h3>
+          <p>Create your first shortcut to get started!</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="addPair" class="btn btn-secondary">
+          <span class="btn-icon">➕</span>
+          Add Shortcut
+        </button>
+        <button id="savePairs" class="btn btn-primary">
+          <span class="btn-icon">💾</span>
+          Save Changes
+        </button>
+      </div>
+      
+      <div class="settings-section">
+        <button id="openSettings" class="btn btn-outline">
+          <span class="btn-icon">⚙️</span>
+          Pro Settings & Options
+        </button>
+      </div>
+
+      <div id="proSection" class="pro-section" style="display: none;">
+        <div class="pro-badge">PRO</div>
+        <h3>Pro Features Active</h3>
+        <p>Unlimited shortcuts and hidden pairs available</p>
+        <a href="options.html" target="_blank" class="pro-link">
+          Manage Pro Settings →
+        </a>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="usage-tip">
+        <strong>💡 Tip:</strong> Type <code>go [word]</code> in the address bar
+      </div>
+    </footer>
+  </div>
+
+  <div id="notification" class="notification" style="display: none;">
+    <span class="notification-text"></span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
